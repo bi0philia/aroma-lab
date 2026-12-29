@@ -22,9 +22,7 @@ export function simulateExtraction(
   const isRecommendedMethod = oil.supportedMethods.includes(input.methodId);
 
   const baseYieldPct = oil.yieldPct[input.yieldScenario];
-  // If user tries an unsupported method, yield drops sharply as a realistic teaching cue
   const compatibilityPenalty = isRecommendedMethod ? 1.0 : 0.35;
-  // Adjust relative to primary method factor
   const primaryFactor = EXTRACTION_METHODS[oil.primaryMethod].yieldFactor;
   const relativeMethodFactor = method.yieldFactor / primaryFactor;
 
@@ -55,6 +53,17 @@ export function simulateExtraction(
   const rawKgNeededFor10ml =
     oilVolumeMl > 0 ? (rawWeightKg / oilVolumeMl) * 10 : 0;
 
+  const harvestCountForInput = Math.round(
+    rawWeightKg * oil.harvestUnit.unitsPerKg
+  );
+  const harvestCountFor10ml = Math.round(
+    rawKgNeededFor10ml * oil.harvestUnit.unitsPerKg
+  );
+  const volumeLitersForInput = rawWeightKg * oil.harvestUnit.volumeLitersPerKg;
+  const baskets10LForInput = volumeLitersForInput / 10;
+  const baskets10LFor10ml =
+    (rawKgNeededFor10ml * oil.harvestUnit.volumeLitersPerKg) / 10;
+
   return {
     oil,
     method,
@@ -70,6 +79,11 @@ export function simulateExtraction(
     totalProductionCostKrw,
     costPer10mlKrw,
     rawKgNeededFor10ml,
+    harvestCountForInput,
+    harvestCountFor10ml,
+    volumeLitersForInput,
+    baskets10LForInput,
+    baskets10LFor10ml,
   };
 }
 
@@ -150,7 +164,6 @@ export function analyzeBlend(
     base: totalDrops > 0 ? Math.round((noteCounts.base / totalDrops) * 100) : 0,
   };
 
-  // Detect known synergies between selected oils
   const synergies: BlendAnalysis['synergies'] = [];
   const seenPairs = new Set<string>();
   const activeIds = new Set(active.map((i) => i.oilId));
@@ -173,7 +186,6 @@ export function analyzeBlend(
     }
   }
 
-  // Safety & balance warnings
   const warnings: BlendAnalysis['warnings'] = [];
 
   if (totalDrops > 0 && dilutionPct > recommendedMaxPct) {
@@ -191,7 +203,11 @@ export function analyzeBlend(
   for (const item of active) {
     const oil = getOilById(item.oilId);
     const individualPct = (item.drops / DROPS_PER_ML / totalVolume) * 100;
-    if (isSkinContact && oil.safety.phototoxic && individualPct > oil.safety.maxDermalPct) {
+    if (
+      isSkinContact &&
+      oil.safety.phototoxic &&
+      individualPct > oil.safety.maxDermalPct
+    ) {
       warnings.push({
         level: 'danger',
         message: `${oil.nameKo}은(는) 광독성 오일입니다! 현재 농도(${individualPct.toFixed(2)}%)가 피부 안전 상한(${oil.safety.maxDermalPct}%)을 넘습니다. FCF 원료를 사용하거나 비율을 낮추세요.`,
@@ -208,7 +224,7 @@ export function analyzeBlend(
     warnings.push({
       level: 'info',
       message:
-        '베이스 노트가 없어 향기가 빨리 날아갈 수 있습니다. 시더우드·편백·프랑킨센스·샌달우드를 1~2방울 더해보세요.',
+        '베이스 노트가 없어 향기가 빨리 날아갈 수 있습니다. 시더우드·편백·프랑킨센스·베티버·샌달우드를 1~2방울 더해보세요.',
     });
   }
 

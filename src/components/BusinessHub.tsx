@@ -293,6 +293,44 @@ export const BusinessHub: React.FC = () => {
               </span>
             </div>
           </div>
+
+          <div className="card">
+            <div className="card-title">
+              <GraduationCap size={18} />
+              국가자격증 팩트체크 (민간·사단법인 제외)
+            </div>
+            <div className="alert alert-warn" style={{ marginBottom: 12 }}>
+              <div>
+                <strong>아로마테라피스트 / 조향사 자체는 국가자격증이 없습니다.</strong> 국내·해외(IFA, NAHA 등) 아로마·조향 자격증은 모두 민간(사단법인·협회) 자격입니다.
+              </div>
+            </div>
+            <table className="clean-table">
+              <thead>
+                <tr>
+                  <th>국가자격증</th>
+                  <th>주관 / 성격</th>
+                  <th>아로마 사업화 활용도</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>맞춤형화장품조제관리사</strong></td>
+                  <td>식약처 주관 (국가전문자격)<br />대한상공회의소 시행 · 응시제한 없음</td>
+                  <td><strong>가장 직결!</strong> 화장품법·품질·안전관리 체계 학습 + 맞춤형 아로마 롤온·오일·미스트 혼합·소분 판매업 필수 자격</td>
+                </tr>
+                <tr>
+                  <td><strong>화학분석기사 / 화공기사</strong></td>
+                  <td>한국산업인력공단 (국가기술자격)</td>
+                  <td>GC-MS 성분 분석, 추출 공정 설계, 원료 품질시험(R&amp;D) 역량 증명</td>
+                </tr>
+                <tr>
+                  <td><strong>유기농업기사 / 식물보호기사 / 종자기능사</strong></td>
+                  <td>한국산업인력공단 (국가기술자격)</td>
+                  <td>국산 허브·편백·유자·약쑥 등 원물 직접 재배 및 스마트팜·로컬 소싱</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>

@@ -5,8 +5,10 @@ import {
   Droplets,
   Flame,
   Info,
+  Package,
   Scale,
   Sparkles,
+  Sprout,
 } from 'lucide-react';
 import { EXTRACTION_METHODS } from '../data/extractionMethods';
 import { AROMA_OILS } from '../data/oils';
@@ -21,6 +23,24 @@ export const ExtractionLab: React.FC = () => {
   const [rawWeightKg, setRawWeightKg] = useState<number>(100);
   const [yieldScenario, setYieldScenario] = useState<'min' | 'typical' | 'max'>('typical');
   const [customCost, setCustomCost] = useState<string>('');
+  const [partFilter, setPartFilter] = useState<string>('all');
+
+  const filteredOils = useMemo(() => {
+    if (partFilter === 'all') return AROMA_OILS;
+    return AROMA_OILS.filter((o) => {
+      if (partFilter === 'flower') return o.plantPart.includes('꽃');
+      if (partFilter === 'leaf') return o.plantPart.includes('잎') || o.plantPart.includes('솔잎');
+      if (partFilter === 'peel') return o.plantPart.includes('과피');
+      if (partFilter === 'wood')
+        return (
+          o.plantPart.includes('목부') ||
+          o.plantPart.includes('심재') ||
+          o.plantPart.includes('수지') ||
+          o.plantPart.includes('뿌리')
+        );
+      return true;
+    });
+  }, [partFilter]);
 
   const handleSelectOil = (oilId: string) => {
     setSelectedOilId(oilId);
@@ -45,24 +65,52 @@ export const ExtractionLab: React.FC = () => {
 
   const methodList = Object.values(EXTRACTION_METHODS);
 
+  const formatBaskets = (baskets: number) => {
+    if (baskets < 0.1) return '약 0.1바구니 미만';
+    if (baskets < 10) return `약 ${baskets.toFixed(1)}바구니`;
+    return `약 ${Math.round(baskets).toLocaleString('ko-KR')}바구니`;
+  };
+
   return (
     <div>
       <div className="section-intro">
-        <h2>추출 공정 &amp; 수율·원가 시뮬레이터</h2>
+        <h2>추출 공정 &amp; 수율·실물 수확량 시뮬레이터</h2>
         <p>
-          식물 원물 몇 kg을 어떤 방식으로 추출해야 순수 에센셜 오일 몇 mL와 하이드로졸이 나오는지, 그리고 10mL 1병 원가가 왜 천차만별인지 직접 시뮬레이션해 보세요.
+          24종 식물을 선택해 원물 몇 kg이 <strong>실제 꽃송이·과일·허브팩·10L 바구니로 어느 정도 분량</strong>인지, 그리고 오일 10mL를 얻기 위해 얼마나 수확해야 하는지 체감해 보세요.
         </p>
       </div>
 
       <div className="grid-2-wide">
         {/* Left: Controls */}
         <div className="card">
-          <div className="card-title">
-            <Beaker size={18} />
-            1. 식물 원물 선택
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+            <div className="card-title" style={{ marginBottom: 0 }}>
+              <Beaker size={18} />
+              1. 식물 원물 선택 ({filteredOils.length}종)
+            </div>
+            <div className="chip-row" style={{ gap: 4 }}>
+              {[
+                { id: 'all', label: '전체' },
+                { id: 'flower', label: '꽃' },
+                { id: 'leaf', label: '잎' },
+                { id: 'peel', label: '과피' },
+                { id: 'wood', label: '목부·수지·뿌리' },
+              ].map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  className={`chip ${partFilter === f.id ? 'active' : ''}`}
+                  style={{ padding: '4px 9px', fontSize: '0.75rem' }}
+                  onClick={() => setPartFilter(f.id)}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="oil-mini-grid" style={{ marginBottom: 18 }}>
-            {AROMA_OILS.map((oil) => (
+
+          <div className="oil-mini-grid-scroll" style={{ marginBottom: 18 }}>
+            {filteredOils.map((oil) => (
               <button
                 key={oil.id}
                 type="button"
@@ -73,7 +121,7 @@ export const ExtractionLab: React.FC = () => {
                   {oil.emoji} {oil.nameKo}
                 </span>
                 <span className="oil-mini-meta">
-                  수율 약 {oil.yieldPct.typical}% · {oil.plantPart.split(' ')[0]}
+                  수율 {oil.yieldPct.typical}% · {oil.plantPart.split(' ')[0]}
                 </span>
               </button>
             ))}
@@ -183,10 +231,78 @@ export const ExtractionLab: React.FC = () => {
             </div>
           )}
 
+          {/* Botanical Photo + Real-world Harvest Scale */}
+          <div className="card">
+            <div className="plant-hero-row" style={{ marginBottom: 14 }}>
+              <div className="plant-photo-wrap">
+                <img
+                  src={result.oil.imageUrl}
+                  alt={result.oil.nameKo}
+                  className="plant-photo"
+                  loading="lazy"
+                />
+              </div>
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4, flexWrap: 'wrap' }}>
+                  <strong style={{ fontSize: '1.15rem', color: 'var(--forest)' }}>
+                    {result.oil.emoji} {result.oil.nameKo}
+                  </strong>
+                  <span style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
+                    <em>{result.oil.scientificName}</em>
+                  </span>
+                </div>
+                <p style={{ margin: '0 0 8px', fontSize: '0.84rem', color: 'var(--ink)' }}>
+                  {result.oil.appearance}
+                </p>
+                <div style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
+                  추출 부위: <strong>{result.oil.plantPart}</strong> · {result.oil.harvestUnit.unitBasis}
+                </div>
+              </div>
+            </div>
+
+            <div className="harvest-scale-box">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, color: 'var(--forest)', fontSize: '0.92rem' }}>
+                <Sprout size={17} />
+                실물 수확량 체감 환산 (무게 감각 잡기)
+              </div>
+              <div className="harvest-metric-grid">
+                <div className="harvest-metric">
+                  <div className="kpi-label">
+                    현재 투입 {rawWeightKg.toLocaleString()}kg = 실물로 어느 정도?
+                  </div>
+                  <div className="harvest-big">
+                    {result.oil.harvestUnit.unitName} 약{' '}
+                    {result.harvestCountForInput.toLocaleString('ko-KR')}개
+                  </div>
+                  <div className="kpi-sub">
+                    <Package size={12} style={{ verticalAlign: 'middle', marginRight: 4 }} />
+                    부피 약 {Math.round(result.volumeLitersForInput).toLocaleString()}L (10L 수확 바구니{' '}
+                    <strong>{formatBaskets(result.baskets10LForInput)}</strong>)
+                  </div>
+                </div>
+
+                <div className="harvest-metric">
+                  <div className="kpi-label">
+                    순수 오일 10mL 1병을 얻으려면?
+                  </div>
+                  <div className="harvest-big" style={{ color: 'var(--amber)' }}>
+                    {result.oil.harvestUnit.unitName} 약{' '}
+                    {Math.max(1, result.harvestCountFor10ml).toLocaleString('ko-KR')}개
+                  </div>
+                  <div className="kpi-sub">
+                    원물 <strong>{result.rawKgNeededFor10ml.toFixed(2)}kg</strong> 필요 (10L 바구니{' '}
+                    <strong>{formatBaskets(result.baskets10LFor10ml)}</strong>)
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Numeric Output KPIs */}
           <div className="card">
             <div className="card-title">
               <Droplets size={18} />
-              시뮬레이션 결과: {result.oil.emoji} {result.oil.nameKo} ({rawWeightKg.toLocaleString()}kg → {result.method.nameKo})
+              추출 시뮬레이션 결과 ({rawWeightKg.toLocaleString()}kg → {result.method.nameKo})
             </div>
 
             <div className="grid-2" style={{ gap: 12, marginBottom: 14 }}>
@@ -210,8 +326,8 @@ export const ExtractionLab: React.FC = () => {
                   약 {result.bottles10ml.toFixed(1)} 병
                 </div>
                 <div className="kpi-sub">
-                  10mL 1병을 얻으려면 원물{' '}
-                  <strong>{result.rawKgNeededFor10ml.toFixed(2)} kg</strong> 필요
+                  10mL 1병 원물량{' '}
+                  <strong>{result.rawKgNeededFor10ml.toFixed(2)} kg</strong>
                 </div>
               </div>
             </div>

@@ -7,6 +7,7 @@ import {
   Search,
   ShieldAlert,
   Sparkles,
+  Sprout,
 } from 'lucide-react';
 import { EXTRACTION_METHODS } from '../data/extractionMethods';
 import { AROMA_OILS, NOTE_LABELS, SCENT_FAMILY_LABELS } from '../data/oils';
@@ -36,6 +37,8 @@ export const BotanicalAtlas: React.FC<BotanicalAtlasProps> = ({
         oil.nameEn,
         oil.scientificName,
         oil.scentDescription,
+        oil.appearance,
+        ...oil.origin,
         ...oil.scentEfficacy.mental,
         ...oil.scentEfficacy.physical,
         ...oil.chemicals.map((c) => c.name),
@@ -51,9 +54,9 @@ export const BotanicalAtlas: React.FC<BotanicalAtlasProps> = ({
   return (
     <div>
       <div className="section-intro">
-        <h2>식물·아로마 도감 &amp; 향기 효능·궁합 백과</h2>
+        <h2>식물·아로마 도감 &amp; 향기 효능·궁합 백과 ({AROMA_OILS.length}종)</h2>
         <p>
-          식물의 학명, 추출 부위, 핵심 화학 성분, <strong>향기 자체의 심리·신체 효능</strong>, 그리고 다른 오일과의 <strong>환상의 궁합(시너지)</strong>을 한눈에 탐구하세요.
+          실제 식물 사진과 외형, 학명, 추출 부위, 핵심 화학 성분, <strong>향기 자체의 심리·신체 효능</strong>, 그리고 <strong>환상의 궁합(시너지)</strong>을 한눈에 탐구하세요.
         </p>
       </div>
 
@@ -83,7 +86,7 @@ export const BotanicalAtlas: React.FC<BotanicalAtlasProps> = ({
               type="text"
               className="input"
               style={{ paddingLeft: 36 }}
-              placeholder="오일명, 효능(수면, 집중), 성분(리날룰) 검색..."
+              placeholder="오일명, 원산지(한국/제주), 효능(수면, 집중), 성분 검색..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -131,40 +134,48 @@ export const BotanicalAtlas: React.FC<BotanicalAtlasProps> = ({
             <BookOpen size={18} />
             등록 원료 ({filteredOils.length}종)
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 680, overflowY: 'auto' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 740, overflowY: 'auto' }}>
             {filteredOils.map((oil) => (
               <button
                 key={oil.id}
                 type="button"
                 className={`oil-mini-btn ${selectedOil.id === oil.id ? 'selected' : ''}`}
-                style={{ padding: 12 }}
+                style={{ padding: 10, display: 'flex', gap: 10, alignItems: 'center' }}
                 onClick={() => setSelectedId(oil.id)}
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                  <span style={{ fontWeight: 700, fontSize: '0.96rem' }}>
-                    {oil.emoji} {oil.nameKo}{' '}
-                    <span style={{ fontWeight: 400, fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
-                      {oil.nameEn}
+                <img
+                  src={oil.imageUrl}
+                  alt={oil.nameKo}
+                  className="plant-thumb"
+                  loading="lazy"
+                />
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2, gap: 6 }}>
+                    <span style={{ fontWeight: 700, fontSize: '0.92rem' }}>
+                      {oil.nameKo}{' '}
+                      <span style={{ fontWeight: 400, fontSize: '0.75rem', color: 'var(--ink-muted)' }}>
+                        {oil.nameEn}
+                      </span>
                     </span>
-                  </span>
-                  <span className={`badge badge-${oil.note}`}>
-                    {oil.note.toUpperCase()}
-                  </span>
-                </div>
-                <div style={{ fontSize: '0.8rem', color: 'var(--ink-muted)', marginBottom: 6 }}>
-                  <em>{oil.scientificName}</em> · {SCENT_FAMILY_LABELS[oil.scentFamily].label} · 수율 {oil.yieldPct.typical}%
-                </div>
-                <div className="chip-row" style={{ gap: 4 }}>
-                  {oil.scentEfficacy.mental.slice(0, 2).map((eff) => (
-                    <span key={eff} className="badge badge-safe" style={{ fontSize: '0.72rem' }}>
-                      {eff}
+                    <span className={`badge badge-${oil.note}`}>
+                      {oil.note.toUpperCase()}
                     </span>
-                  ))}
-                  {oil.safety.phototoxic && (
-                    <span className="badge badge-danger" style={{ fontSize: '0.72rem' }}>
-                      광독성 주의
-                    </span>
-                  )}
+                  </div>
+                  <div style={{ fontSize: '0.77rem', color: 'var(--ink-muted)', marginBottom: 4 }}>
+                    <em>{oil.scientificName}</em> · {SCENT_FAMILY_LABELS[oil.scentFamily].label} · 수율 {oil.yieldPct.typical}%
+                  </div>
+                  <div className="chip-row" style={{ gap: 4 }}>
+                    {oil.scentEfficacy.mental.slice(0, 2).map((eff) => (
+                      <span key={eff} className="badge badge-safe" style={{ fontSize: '0.7rem' }}>
+                        {eff}
+                      </span>
+                    ))}
+                    {oil.safety.phototoxic && (
+                      <span className="badge badge-danger" style={{ fontSize: '0.7rem' }}>
+                        광독성
+                      </span>
+                    )}
+                  </div>
                 </div>
               </button>
             ))}
@@ -176,8 +187,8 @@ export const BotanicalAtlas: React.FC<BotanicalAtlasProps> = ({
           <div className="card">
             <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 14 }}>
               <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                  <span style={{ fontSize: '1.6rem' }}>{selectedOil.emoji}</span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4, flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: '1.5rem' }}>{selectedOil.emoji}</span>
                   <h3 style={{ fontSize: '1.35rem', color: 'var(--forest)' }}>
                     {selectedOil.nameKo}
                   </h3>
@@ -185,7 +196,7 @@ export const BotanicalAtlas: React.FC<BotanicalAtlasProps> = ({
                     {NOTE_LABELS[selectedOil.note].label}
                   </span>
                 </div>
-                <div style={{ fontSize: '0.85rem', color: 'var(--ink-muted)' }}>
+                <div style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
                   <em>{selectedOil.scientificName}</em> · {selectedOil.botanicalFamily} · 주요 산지: {selectedOil.origin.join(', ')}
                 </div>
               </div>
@@ -194,6 +205,34 @@ export const BotanicalAtlas: React.FC<BotanicalAtlasProps> = ({
                 <strong style={{ color: 'var(--forest)' }}>
                   {EXTRACTION_METHODS[selectedOil.primaryMethod].nameKo} · {selectedOil.yieldPct.typical}%
                 </strong>
+              </div>
+            </div>
+
+            {/* Real Plant Photo & Appearance */}
+            <div className="plant-hero-row" style={{ marginBottom: 16 }}>
+              <div className="plant-photo-wrap">
+                <img
+                  src={selectedOil.imageUrl}
+                  alt={selectedOil.nameKo}
+                  className="plant-photo"
+                />
+              </div>
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, color: 'var(--forest)', fontSize: '0.88rem', marginBottom: 4 }}>
+                  <Sprout size={16} />
+                  식물 생김새 &amp; 수확 특징
+                </div>
+                <p style={{ margin: '0 0 8px', fontSize: '0.86rem' }}>
+                  {selectedOil.appearance}
+                </p>
+                <div style={{ fontSize: '0.8rem', background: 'var(--surface-soft)', padding: '8px 10px', borderRadius: 8 }}>
+                  <strong>실물 무게 감각:</strong> 원물 1kg ≈{' '}
+                  <strong>
+                    {selectedOil.harvestUnit.unitName} 약{' '}
+                    {Math.round(selectedOil.harvestUnit.unitsPerKg).toLocaleString()}개
+                  </strong>{' '}
+                  (부피 약 {selectedOil.harvestUnit.volumeLitersPerKg}L) — {selectedOil.harvestUnit.unitBasis}
+                </div>
               </div>
             </div>
 

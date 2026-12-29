@@ -54,6 +54,17 @@ export interface ScentProfile {
   earthy: number;
 }
 
+export interface HarvestUnit {
+  /** Tangible unit name (e.g., '생장미 꽃송이', '오렌지(껍질 기준)', '마트 허브팩(20g)') */
+  unitName: string;
+  /** Number of tangible units that equal 1 kg of raw harvestable plant part */
+  unitsPerKg: number;
+  /** Approximate loose bulk volume in liters per 1 kg of raw plant part */
+  volumeLitersPerKg: number;
+  /** Short intuitive explanation of weight per unit */
+  unitBasis: string;
+}
+
 export interface AromaOil {
   id: string;
   nameKo: string;
@@ -64,6 +75,9 @@ export interface AromaOil {
   plantPart: string;
   emoji: string;
   accentColor: string;
+  imageUrl: string;
+  appearance: string;
+  harvestUnit: HarvestUnit;
   note: NotePosition;
   scentFamily: ScentFamily;
   scentDescription: string;
@@ -122,6 +136,11 @@ export interface ExtractionSimulationResult {
   totalProductionCostKrw: number;
   costPer10mlKrw: number;
   rawKgNeededFor10ml: number;
+  harvestCountForInput: number;
+  harvestCountFor10ml: number;
+  volumeLitersForInput: number;
+  baskets10LForInput: number;
+  baskets10LFor10ml: number;
 }
 
 export interface BlendIngredient {
