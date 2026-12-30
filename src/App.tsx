@@ -5,14 +5,16 @@ import {
   Briefcase,
   FlaskConical,
   Leaf,
+  Sprout,
 } from 'lucide-react';
 import { BlendingLab } from './components/BlendingLab';
 import { BotanicalAtlas } from './components/BotanicalAtlas';
 import { BusinessHub } from './components/BusinessHub';
+import { CultivationMatrix } from './components/CultivationMatrix';
 import { ExtractionLab } from './components/ExtractionLab';
 import { BlendIngredient } from './types/aroma';
 
-type TabId = 'extraction' | 'atlas' | 'blending' | 'business';
+type TabId = 'extraction' | 'atlas' | 'cultivation' | 'blending' | 'business';
 
 export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TabId>('extraction');
@@ -70,6 +72,14 @@ export const App: React.FC = () => {
             </button>
             <button
               type="button"
+              className={`nav-tab ${activeTab === 'cultivation' ? 'active' : ''}`}
+              onClick={() => setActiveTab('cultivation')}
+            >
+              <Sprout size={17} />
+              재배·고양이·타감 가이드
+            </button>
+            <button
+              type="button"
               className={`nav-tab ${activeTab === 'blending' ? 'active' : ''}`}
               onClick={() => setActiveTab('blending')}
             >
@@ -93,6 +103,7 @@ export const App: React.FC = () => {
         {activeTab === 'atlas' && (
           <BotanicalAtlas onSendPairToBlender={handleSendPairToBlender} />
         )}
+        {activeTab === 'cultivation' && <CultivationMatrix />}
         {activeTab === 'blending' && (
           <BlendingLab
             ingredients={blendIngredients}

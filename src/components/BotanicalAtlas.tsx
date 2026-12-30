@@ -10,6 +10,12 @@ import {
   Sprout,
 } from 'lucide-react';
 import { EXTRACTION_METHODS } from '../data/extractionMethods';
+import {
+  ALLELOPATHY_LABELS,
+  CAT_SAFETY_LABELS,
+  GROWING_ZONE_LABELS,
+  PLANT_ECOLOGY,
+} from '../data/cultivationData';
 import { AROMA_OILS, NOTE_LABELS, SCENT_FAMILY_LABELS } from '../data/oils';
 import { getOilById } from '../utils/simulator';
 import { ScentRadar } from './ScentRadar';
@@ -390,6 +396,45 @@ export const BotanicalAtlas: React.FC<BotanicalAtlasProps> = ({
               </ul>
             </div>
           </div>
+
+          {/* Cultivation, Cat Safety & Allelopathy */}
+          {PLANT_ECOLOGY[selectedOil.id] && (() => {
+            const eco = PLANT_ECOLOGY[selectedOil.id];
+            const z = GROWING_ZONE_LABELS[eco.growingZone];
+            const c = CAT_SAFETY_LABELS[eco.catSafety.level];
+            const a = ALLELOPATHY_LABELS[eco.allelopathy.type];
+            return (
+              <div className="card">
+                <div className="card-title">
+                  <Sprout size={18} />
+                  한국 중부 재배 · 고양이 안전 · 타감작용
+                </div>
+                <div className="chip-row" style={{ marginBottom: 12 }}>
+                  <span className={`badge ${z.badgeClass}`}>{z.label}</span>
+                  <span className={`badge ${c.badgeClass}`}>{c.label}</span>
+                  <span className={`badge ${a.badgeClass}`}>{a.label}</span>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: '0.84rem' }}>
+                  <div>
+                    <strong>🌡️ 중부 재배 ({eco.hardinessTemp}):</strong> {eco.koreanCentralGuide}
+                  </div>
+                  <div>
+                    <strong>☀️ 햇빛·토양:</strong> {eco.soilAndSun}
+                  </div>
+                  <div>
+                    <strong>🐱 고양이 안전:</strong> {eco.catSafety.summary} — {eco.catSafety.detail}
+                  </div>
+                  <div>
+                    <strong>🌿 타감작용 ({eco.allelopathy.compounds}):</strong> {eco.allelopathy.guidance}
+                    <br />
+                    <span style={{ color: 'var(--ink-muted)', fontSize: '0.8rem' }}>
+                      좋은 이웃: {eco.allelopathy.goodNeighbors.join(', ')} · 피할 이웃: {eco.allelopathy.avoidNeighbors.join(', ')}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
         </div>
       </div>
     </div>
